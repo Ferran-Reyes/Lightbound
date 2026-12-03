@@ -57,7 +57,6 @@ public class PlayerMovement : MonoBehaviour
         Vector3 finalMovement = direction.normalized * velocity;
         finalMovement.y = verticalVelocity;
 
-        //Con el Move para mover al robot respetando las colisiones
         controller.Move(finalMovement * Time.deltaTime);
     }
 }

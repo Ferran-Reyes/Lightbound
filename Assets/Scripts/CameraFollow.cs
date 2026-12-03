@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[DefaultExecutionOrder(200)]
 public class CameraFollow : MonoBehaviour
 {
     //Objeto al que debe seguir la camara
