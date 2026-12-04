@@ -1,0 +1,8 @@
+Model Information:
+* title:	Emergency lights
+* source:	https://sketchfab.com/3d-models/emergency-lights-18231f844a6249e1a5c23e724f2c5417
+* author:	Sousinho (https://sketchfab.com/sousinho)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works

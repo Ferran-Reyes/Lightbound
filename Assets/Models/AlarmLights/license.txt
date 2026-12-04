@@ -1,0 +1,11 @@
+Model Information:
+* title:	Alarm Light
+* source:	https://sketchfab.com/3d-models/alarm-light-6984a32666b3463fa1482f730a393745
+* author:	TacoProductions (https://sketchfab.com/Fnaf_Games_Production)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Alarm Light" (https://sketchfab.com/3d-models/alarm-light-6984a32666b3463fa1482f730a393745) by TacoProductions (https://sketchfab.com/Fnaf_Games_Production) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
