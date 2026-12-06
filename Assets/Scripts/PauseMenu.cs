@@ -1,0 +1,90 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+public class PauseMenu : MonoBehaviour
+{
+    //Panel que contiene el menu de pausa
+    public GameObject pausePanel;
+
+    //Scripts que desactivaremos al pausar
+    public PlayerMovement playerMovement;
+    public PlayerInteraction playerInteraction;
+    public CameraFollow cameraFollow;
+
+    //Indica si el juego esta pausado
+    private bool isPaused = false;
+
+    void Start()
+    {
+        Time.timeScale = 1f;
+        pausePanel.SetActive(false);
+    }
+
+    void Update()
+    {
+        //Abrir o cerrar el menu con ESC
+        if (Keyboard.current != null &&
+            Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if (isPaused)
+                ResumeGame();
+            else
+                PauseGame();
+        }
+    }
+
+    //Pausar el juego
+    public void PauseGame()
+    {
+        isPaused = true;
+        pausePanel.SetActive(true);
+        //Detiene el tiempo en el juego
+        Time.timeScale = 0f;
+
+        //Bloquear controles del jugador
+        if (playerMovement != null)
+            playerMovement.enabled = false;
+
+        if (playerInteraction != null)
+            playerInteraction.enabled = false;
+
+        if (cameraFollow != null)
+            cameraFollow.enabled = false;
+    }
+
+    //Continuar jugando
+    public void ResumeGame()
+    {
+        isPaused = false;
+        pausePanel.SetActive(false);
+        Time.timeScale = 1f;
+
+        //Recuperar controles del jugador
+        if (playerMovement != null)
+            playerMovement.enabled = true;
+
+        if (playerInteraction != null)
+            playerInteraction.enabled = true;
+
+        if (cameraFollow != null)
+            cameraFollow.enabled = true;
+    }
+
+    //Volver al menu principal
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
+    }
+
+    //Reiniciar el nivel desde el principio
+    public void RestartLevel()
+    {
+        //Restaurar el tiempo antes de cargar la escena
+        Time.timeScale = 1f;
+
+        //Volver a cargar el nivel actual
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+}

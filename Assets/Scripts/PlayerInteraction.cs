@@ -1,85 +1,104 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerInteraction : MonoBehaviour
 {
-    //Distancia maxima para interactuar
     public float interactionDistance = 1f;
+
+    //Texto que aparece al acercarse a un objeto
+    public TextMeshProUGUI interactionText;
 
     private PlayerBattery battery;
 
     void Start()
     {
         battery = GetComponent<PlayerBattery>();
+
+        //Ocultar el texto al empezar
+        if (interactionText != null)
+            interactionText.gameObject.SetActive(false);
     }
 
     void Update()
     {
-        //Comprobar si se pulsa la tecla E
-        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+        //Buscar objetos interactivos cercanos
+        Collider[] colliders = Physics.OverlapSphere(
+            transform.position,
+            interactionDistance
+        );
+
+        GameObject closestObject = null;
+        float closestDistance = Mathf.Infinity;
+
+        foreach (Collider collider in colliders)
         {
-            //Buscar objetos cercanos al jugador
-            Collider[] objects = Physics.OverlapSphere(transform.position, interactionDistance);
+            if (!collider.CompareTag("Interactable"))
+                continue;
 
-            Collider closestObject = null;
-            float closestDistance = interactionDistance;
+            float distance = Vector3.Distance(
+                transform.position,
+                collider.transform.position
+            );
 
-            foreach (Collider obj in objects)
+            if (distance < closestDistance)
             {
-                //Comprobar si el objeto es interactuable
-                if (obj.CompareTag("Interactable"))
-                {
-                    float distance = Vector3.Distance(
-                        transform.position,
-                        obj.ClosestPoint(transform.position)
-                    );
-
-                    //Guardar el objeto mas cercano
-                    if (distance < closestDistance)
-                    {
-                        closestDistance = distance;
-                        closestObject = obj;
-                    }
-                }
+                closestDistance = distance;
+                closestObject = collider.gameObject;
             }
+        }
 
-            if (closestObject != null && battery != null)
-            {
-                //Generador
-                EnergyGenerator generator = closestObject.GetComponent<EnergyGenerator>();
+        //Mostrar u ocultar el mensaje de interaccion
+        if (interactionText != null)
+        {
+            bool canInteract = closestObject != null;
 
-                if (generator != null)
-                {
-                    generator.Interact(battery);
-                    return;
-                }
+            interactionText.gameObject.SetActive(canInteract);
 
-                //Maquina
-                MachineSwitch machine = closestObject.GetComponent<MachineSwitch>();
+            if (canInteract)
+                interactionText.text = "[E] INTERACT";
+        }
 
-                if (machine != null)
-                {
-                    machine.Interact(battery);
-                    return;
-                }
+        //Interactuar al pulsar E
+        if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame || closestObject == null)
+        {
+            return;
+        }
 
-                //Puerta
-                EnergyDoor door = closestObject.GetComponent<EnergyDoor>();
+        //Generador de energia
+        EnergyGenerator generator = closestObject.GetComponent<EnergyGenerator>();
 
-                if (door != null)
-                {
-                    door.Interact(battery);
-                    return;
-                }
+        if (generator != null)
+        {
+            generator.Interact(battery);
+            return;
+        }
 
-                //Plataforma movil
-                EnergyPlatform platform = closestObject.GetComponent<EnergyPlatform>();
+        //Interruptor de maquina
+        MachineSwitch machine = closestObject.GetComponent<MachineSwitch>();
 
-                if (platform != null)
-                {
-                    platform.Interact(battery);
-                }
-            }
+        if (machine != null)
+        {
+            machine.Interact(battery);
+            return;
+        }
+
+        //Puerta de energia
+        EnergyDoor door = closestObject.GetComponent<EnergyDoor>();
+
+        if (door != null)
+        {
+            door.Interact(battery);
+            return;
+        }
+
+        //Plataforma de energia
+        EnergyPlatform platform = closestObject.GetComponent<EnergyPlatform>();
+
+        if (platform != null)
+        {
+            platform.Interact(battery);
+            return;
         }
     }
 }
