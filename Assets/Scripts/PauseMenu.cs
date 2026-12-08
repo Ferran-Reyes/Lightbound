@@ -79,12 +79,23 @@ public class PauseMenu : MonoBehaviour
     }
 
     //Reiniciar el nivel desde el principio
+    //Reiniciar el nivel desde el principio
     public void RestartLevel()
     {
-        //Restaurar el tiempo antes de cargar la escena
-        Time.timeScale = 1f;
+        //Cerrar la pausa y recuperar los controles
+        ResumeGame();
 
-        //Volver a cargar el nivel actual
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        GameManager gameManager = FindAnyObjectByType<GameManager>();
+
+        if (gameManager != null)
+        {
+            //Reiniciar tambien los estados del jugador
+            gameManager.RestartLevel();
+        }
+        else
+        {
+            //Reiniciar normalmente si no existe GameManager
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
     }
 }

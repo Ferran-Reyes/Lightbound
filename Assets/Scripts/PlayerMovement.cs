@@ -59,4 +59,10 @@ public class PlayerMovement : MonoBehaviour
 
         controller.Move(finalMovement * Time.deltaTime);
     }
+
+    //Reiniciar la velocidad vertical del jugador
+    public void ResetMovement()
+    {
+        verticalVelocity = 0f;
+    }
 }

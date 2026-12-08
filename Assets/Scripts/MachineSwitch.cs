@@ -47,4 +47,10 @@ public class MachineSwitch : MonoBehaviour
                 machineRenderer.material.color = Color.red;
         }
     }
+
+    //Consultar si la maquina esta activada
+    public bool IsActive()
+    {
+        return isActive;
+    }
 }

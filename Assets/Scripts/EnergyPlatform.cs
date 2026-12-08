@@ -15,6 +15,9 @@ public class EnergyPlatform : MonoBehaviour
     public float moveSpeed = 2f;
     public float waitTime = 2f;
 
+    //Panel adicional para controlar la misma plataforma
+    public Renderer additionalControlRenderer;
+
     //Indica si la plataforma tiene energia
     public bool isPowered = false;
 
@@ -108,15 +111,21 @@ public class EnergyPlatform : MonoBehaviour
         UpdateColor();
     }
 
-    //Cambiar el color del panel
+    //Actualizar el color de los paneles segun la energia
     void UpdateColor()
     {
+        Color panelColor = isPowered ? Color.green : Color.red;
+
+        //Panel principal
         if (panelRenderer != null)
         {
-            if (isPowered)
-                panelRenderer.material.color = Color.green;
-            else
-                panelRenderer.material.color = Color.red;
+            panelRenderer.material.color = panelColor;
+        }
+
+        //Panel adicional
+        if (additionalControlRenderer != null)
+        {
+            additionalControlRenderer.material.color = panelColor;
         }
     }
 }
