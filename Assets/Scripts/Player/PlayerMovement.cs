@@ -5,6 +5,8 @@ public class PlayerMovement : MonoBehaviour
 {
     public float velocity = 5f;
     public float gravity = -9.81f;
+    //Permite o bloquea el movimiento del jugador
+    public bool canMove = true;
 
     private CharacterController controller;
     private float verticalVelocity;
@@ -16,6 +18,12 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        //No permitir movimiento si esta bloqueado
+        if (!canMove)
+        {
+            return;
+        }
+
         if (Keyboard.current == null || Camera.main == null)
             return;
 

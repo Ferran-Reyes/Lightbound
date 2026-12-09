@@ -3,10 +3,16 @@ using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
+    void Start()
+    {
+        //Permitir utilizar el raton en el menu principal
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
     //Iniciar el primer nivel
     public void StartGame()
     {
-        SceneManager.LoadScene("Level_01");
+        SceneManager.LoadScene("Tutorial");
     }
 
     //Cerrar el juego

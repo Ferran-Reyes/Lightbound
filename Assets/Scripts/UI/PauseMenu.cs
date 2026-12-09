@@ -24,13 +24,16 @@ public class PauseMenu : MonoBehaviour
     void Update()
     {
         //Abrir o cerrar el menu con ESC
-        if (Keyboard.current != null &&
-            Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if (isPaused)
+            {
                 ResumeGame();
+            }
             else
+            {
                 PauseGame();
+            }
         }
     }
 
@@ -42,15 +45,25 @@ public class PauseMenu : MonoBehaviour
         //Detiene el tiempo en el juego
         Time.timeScale = 0f;
 
+        //Mostrar el cursor para utilizar los botones
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         //Bloquear controles del jugador
         if (playerMovement != null)
+        {
             playerMovement.enabled = false;
+        }
 
         if (playerInteraction != null)
+        {
             playerInteraction.enabled = false;
+        }
 
         if (cameraFollow != null)
+        {
             cameraFollow.enabled = false;
+        }
     }
 
     //Continuar jugando
@@ -59,6 +72,10 @@ public class PauseMenu : MonoBehaviour
         isPaused = false;
         pausePanel.SetActive(false);
         Time.timeScale = 1f;
+
+        //Volver a ocultar el cursor al continuar
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
 
         //Recuperar controles del jugador
         if (playerMovement != null)
@@ -75,6 +92,10 @@ public class PauseMenu : MonoBehaviour
     public void ReturnToMainMenu()
     {
         Time.timeScale = 1f;
+        //Mostrar el cursor al volver al menu principal
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         SceneManager.LoadScene("MainMenu");
     }
 

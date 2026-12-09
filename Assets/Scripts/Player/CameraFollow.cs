@@ -12,6 +12,8 @@ public class CameraFollow : MonoBehaviour
     public float velocity = 5f;
     //Velocidad de rotacion
     public float rotationSpeed = 0.2f;
+    //Permite o bloquea la rotacion manual de la camara
+    public bool canRotate = true;
 
     //Angulos de rotacion de la camara
     private float rotationX = 0f;
@@ -21,31 +23,37 @@ public class CameraFollow : MonoBehaviour
     {
         //Calcular el angulo vertical inicial
         rotationX = Mathf.Atan2(offset.y, -offset.z) * Mathf.Rad2Deg;
+
+        //Ocultar y bloquear el cursor durante la partida
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void Update()
     {
-        if (Mouse.current == null)
-            return;
-
-        //Rotar la camara manteniendo el click derecho
-        if (Mouse.current.rightButton.isPressed)
+        //No rotar si no tenemos raton o la camara esta bloqueada
+        if (Mouse.current == null || !canRotate || Time.timeScale == 0f)
         {
-            Vector2 mouse = Mouse.current.delta.ReadValue();
-
-            rotationY += mouse.x * rotationSpeed;
-            rotationX -= mouse.y * rotationSpeed;
-
-            //Limitar la rotacion vertical
-            rotationX = Mathf.Clamp(rotationX, -20f, 80f);
+            return;
         }
+
+        //Rotar directamente al mover el raton
+        Vector2 mouse = Mouse.current.delta.ReadValue();
+
+        rotationY += mouse.x * rotationSpeed;
+        rotationX -= mouse.y * rotationSpeed;
+
+        //Limitar la rotacion vertical
+        rotationX = Mathf.Clamp(rotationX, -20f, 80f);
     }
 
-    //Actualiza la camara despues de que el personaje se mueva
+    //Actualizar la camara despues de que el personaje se mueva
     void LateUpdate()
     {
         if (player == null)
+        {
             return;
+        }
 
         //Punto al que mira la camara
         Vector3 center = player.position + Vector3.up * 0.5f;
@@ -72,7 +80,9 @@ public class CameraFollow : MonoBehaviour
             //Ignorar las colisiones del propio robot
             if (hit.collider.transform == player ||
                 hit.collider.transform.IsChildOf(player))
+            {
                 continue;
+            }
 
             //Acercar la camara si encuentra un obstaculo
             float newDistance = Mathf.Max(0.3f, hit.distance - 0.1f);

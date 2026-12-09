@@ -6,6 +6,8 @@ public class PlayerInteraction : MonoBehaviour
 {
     //Distancia de interaccion y texto de la interfaz
     public float interactionDistance = 1.5f;
+    //Permite o bloquea las interacciones con E
+    public bool canInteract = true;
     public TextMeshProUGUI interactionText;
 
     private PlayerBattery battery;
@@ -27,6 +29,17 @@ public class PlayerInteraction : MonoBehaviour
 
     void Update()
     {
+        //Bloquear las interacciones y ocultar su texto
+        if (!canInteract)
+        {
+            if (interactionText != null)
+            {
+                interactionText.gameObject.SetActive(false);
+            }
+
+            return;
+        }
+
         //Reducir el tiempo del aviso mientras este activo
         if (feedbackTimer > 0f)
         {
