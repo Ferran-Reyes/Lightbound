@@ -102,6 +102,8 @@ public class PlayerInteraction : MonoBehaviour
 
                 EnergyPlatform platform = closestObject.GetComponentInParent<EnergyPlatform>();
 
+                LaserMirror mirror = closestObject.GetComponentInParent<LaserMirror>();
+
                 //Ejecutar la interaccion correspondiente
                 if (generator != null)
                 {
@@ -118,6 +120,11 @@ public class PlayerInteraction : MonoBehaviour
                 else if (platform != null)
                 {
                     platform.Interact(battery);
+                }
+                //Girar el cristal reflectante
+                else if (mirror != null)
+                {
+                    mirror.Interact();
                 }
             }
         }
@@ -180,6 +187,7 @@ public class PlayerInteraction : MonoBehaviour
 
         EnergyPlatform platform = target.GetComponentInParent<EnergyPlatform>();
 
+
         if (platform != null)
         {
             if (platform.isPowered)
@@ -207,6 +215,14 @@ public class PlayerInteraction : MonoBehaviour
             }
 
             return "[E] ACTIVATE MACHINE";
+        }
+
+        //Mostrar la interaccion del cristal
+        LaserMirror mirror = target.GetComponentInParent<LaserMirror>();
+
+        if (mirror != null)
+        {
+            return "[E] ROTATE MIRROR";
         }
 
         return "[E] INTERACT";
@@ -240,11 +256,9 @@ public class PlayerInteraction : MonoBehaviour
 
         EnergyDoor door = target.GetComponent<EnergyDoor>();
 
-        EnergyPlatform platform =
-            target.GetComponent<EnergyPlatform>();
+        EnergyPlatform platform = target.GetComponentInParent<EnergyPlatform>();
 
-        MachineSwitch machine =
-            target.GetComponent<MachineSwitch>();
+        MachineSwitch machine = target.GetComponent<MachineSwitch>();
 
         if (door != null)
         {

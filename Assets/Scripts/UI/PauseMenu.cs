@@ -11,6 +11,10 @@ public class PauseMenu : MonoBehaviour
     public PlayerMovement playerMovement;
     public PlayerInteraction playerInteraction;
     public CameraFollow cameraFollow;
+    //Referencia al sistema de ajustes
+    public AudioSettings audioSettings;
+    //EventSystem utilizado durante la partida
+    public GameObject gameplayEventSystem;
 
     //Indica si el juego esta pausado
     private bool isPaused = false;
@@ -26,6 +30,14 @@ public class PauseMenu : MonoBehaviour
         //Abrir o cerrar el menu con ESC
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
+            //Cerrar los ajustes antes de salir del menu de pausa
+            if (audioSettings != null &&
+                audioSettings.settingsPanel.activeSelf)
+            {
+                audioSettings.CloseSettings();
+                return;
+            }
+
             if (isPaused)
             {
                 ResumeGame();
@@ -95,6 +107,12 @@ public class PauseMenu : MonoBehaviour
         //Mostrar el cursor al volver al menu principal
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        //Desactivar el EventSystem antes de cambiar de escena
+        if (gameplayEventSystem != null)
+        {
+            gameplayEventSystem.SetActive(false);
+        }
 
         SceneManager.LoadScene("MainMenu");
     }
