@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class PlayerInteraction : MonoBehaviour
 {
@@ -9,6 +10,8 @@ public class PlayerInteraction : MonoBehaviour
     //Permite o bloquea las interacciones con E
     public bool canInteract = true;
     public TextMeshProUGUI interactionText;
+    //Efecto visual de transferencia de energia
+    public EnergyTransferVFX energyTransferVFX;
 
     private PlayerBattery battery;
 
@@ -16,6 +19,9 @@ public class PlayerInteraction : MonoBehaviour
     private float feedbackTimer = 0f;
     private string feedbackMessage;
     private GameObject feedbackTarget;
+
+    //Evitar otras interacciones durante la absorcion
+    private bool isAbsorbing = false;
 
     void Start()
     {
@@ -76,10 +82,11 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
 
-        //Interactuar si pulsamos E y tenemos un objeto cerca
+        //Interactuar si pulsamos E y no estamos absorbiendo energia
         if (Keyboard.current != null &&
             Keyboard.current.eKey.wasPressedThisFrame &&
-            closestObject != null)
+            closestObject != null &&
+            !isAbsorbing)
         {
             //Comprobar si existe algun problema para interactuar
             string warning = GetWarning(closestObject);
@@ -104,10 +111,12 @@ public class PlayerInteraction : MonoBehaviour
 
                 LaserMirror mirror = closestObject.GetComponentInParent<LaserMirror>();
 
+                LaserEmitter emitter = closestObject.GetComponentInParent<LaserEmitter>();
+
                 //Ejecutar la interaccion correspondiente
                 if (generator != null)
                 {
-                    generator.Interact(battery);
+                    StartCoroutine(AbsorbEnergy(generator));
                 }
                 else if (machine != null)
                 {
@@ -125,6 +134,10 @@ public class PlayerInteraction : MonoBehaviour
                 else if (mirror != null)
                 {
                     mirror.Interact();
+                }
+                else if (emitter != null)
+                {
+                    emitter.Interact(battery);
                 }
             }
         }
@@ -187,7 +200,6 @@ public class PlayerInteraction : MonoBehaviour
 
         EnergyPlatform platform = target.GetComponentInParent<EnergyPlatform>();
 
-
         if (platform != null)
         {
             if (platform.isPowered)
@@ -225,6 +237,19 @@ public class PlayerInteraction : MonoBehaviour
             return "[E] ROTATE MIRROR";
         }
 
+        //Mostrar el mensaje segun el estado del emisor
+        LaserEmitter emitter = target.GetComponentInParent<LaserEmitter>();
+
+        if (emitter != null)
+        {
+            if (emitter.isPowered)
+            {
+                return "[E] RECOVER ENERGY";
+            }
+
+            return "[E] ACTIVATE LASER";
+        }
+
         return "[E] INTERACT";
     }
 
@@ -232,8 +257,7 @@ public class PlayerInteraction : MonoBehaviour
     //Devuelve un mensaje de error o null si todo esta bien
     string GetWarning(GameObject target)
     {
-        EnergyGenerator generator =
-            target.GetComponent<EnergyGenerator>();
+        EnergyGenerator generator = target.GetComponent<EnergyGenerator>();
 
         if (generator != null)
         {
@@ -260,6 +284,8 @@ public class PlayerInteraction : MonoBehaviour
 
         MachineSwitch machine = target.GetComponent<MachineSwitch>();
 
+        LaserEmitter emitter = target.GetComponentInParent<LaserEmitter>();
+
         if (door != null)
         {
             isPowered = door.IsPowered();
@@ -273,6 +299,11 @@ public class PlayerInteraction : MonoBehaviour
         else if (machine != null)
         {
             isPowered = machine.IsActive();
+            usesEnergy = true;
+        }
+        else if (emitter != null)
+        {
+            isPowered = emitter.isPowered;
             usesEnergy = true;
         }
 
@@ -296,5 +327,57 @@ public class PlayerInteraction : MonoBehaviour
 
         //No hay ningun problema, permitimos la interaccion
         return null;
+    }
+
+    //Absorber energia durante la animacion
+    IEnumerator AbsorbEnergy(EnergyGenerator generator)
+    {
+        //Bloquear otras interacciones
+        isAbsorbing = true;
+
+        PlayerAnimation playerAnimation =
+            GetComponent<PlayerAnimation>();
+
+        //Reproducir la animacion de los brazos
+        if (playerAnimation != null)
+        {
+            playerAnimation.PlayAbsorbEnergy();
+        }
+
+        //Esperar antes de iniciar las particulas
+        yield return new WaitForSeconds(0.15f);
+
+        //Enviar las particulas desde el generador al robot
+        if (energyTransferVFX != null && generator != null)
+        {
+            Vector3 destination =
+                transform.position + Vector3.up * 0.2f;
+
+            Vector3 origin = generator.transform.position;
+
+            Collider generatorCollider =
+                generator.GetComponent<Collider>();
+
+            if (generatorCollider != null)
+            {
+                origin = generatorCollider.ClosestPoint(destination);
+            }
+
+            energyTransferVFX.PlayTransfer(origin, destination);
+        }
+
+        //Esperar a que termine el flujo de energia
+        yield return new WaitForSeconds(0.6f);
+
+        //Transferir la energia a la bateria
+        if (generator != null)
+        {
+            generator.Interact(battery);
+        }
+
+        //Esperar a que termine la animacion
+        yield return new WaitForSeconds(0.45f);
+
+        isAbsorbing = false;
     }
 }

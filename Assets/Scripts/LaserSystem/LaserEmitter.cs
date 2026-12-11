@@ -7,7 +7,7 @@ public class LaserEmitter : MonoBehaviour
     public Transform firePoint;
     public float maxDistance = 50f;
     public int maxReflections = 10;
-    public bool isPowered = true;
+    public bool isPowered = false;
 
     private LineRenderer lineRenderer;
 
@@ -171,6 +171,27 @@ public class LaserEmitter : MonoBehaviour
         if (lineRenderer != null)
         {
             lineRenderer.enabled = false;
+        }
+    }
+
+    //Transferir energia entre el robot y el emisor
+    public void Interact(PlayerBattery battery)
+    {
+        if (!isPowered)
+        {
+            //Activar el emisor utilizando la energia del robot
+            if (battery.UseEnergy())
+            {
+                isPowered = true;
+            }
+        }
+        else
+        {
+            //Recuperar la energia almacenada en el emisor
+            if (battery.StoreEnergy())
+            {
+                isPowered = false;
+            }
         }
     }
 }

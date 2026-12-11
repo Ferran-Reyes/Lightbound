@@ -31,20 +31,22 @@ public class CameraFollow : MonoBehaviour
 
     void Update()
     {
-        //No rotar si no tenemos raton o la camara esta bloqueada
+        //Comprobar si podemos girar la camara
         if (Mouse.current == null || !canRotate || Time.timeScale == 0f)
         {
             return;
         }
 
-        //Rotar directamente al mover el raton
-        Vector2 mouse = Mouse.current.delta.ReadValue();
+        //Girar la camara mientras mantenemos el click derecho
+        if (Mouse.current.rightButton.isPressed)
+        {
+            Vector2 mouse = Mouse.current.delta.ReadValue();
 
-        rotationY += mouse.x * rotationSpeed;
-        rotationX -= mouse.y * rotationSpeed;
+            rotationY += mouse.x * rotationSpeed;
+            rotationX -= mouse.y * rotationSpeed;
 
-        //Limitar la rotacion vertical
-        rotationX = Mathf.Clamp(rotationX, -20f, 80f);
+            rotationX = Mathf.Clamp(rotationX, -20f, 80f);
+        }
     }
 
     //Actualizar la camara despues de que el personaje se mueva

@@ -73,7 +73,8 @@ public class TutorialObjectives : MonoBehaviour
         //PASO 1: Detectar que el jugador mueve la camara
         else if (tutorialStep == 1)
         {
-            if (Mouse.current != null)
+            if (Mouse.current != null &&
+                Mouse.current.rightButton.isPressed)
             {
                 //Acumular el movimiento del raton
                 mouseMovement += Mouse.current.delta.ReadValue().magnitude;
@@ -152,7 +153,7 @@ public class TutorialObjectives : MonoBehaviour
                 break;
 
             case 1:
-                gameManager.objectiveText.text = "Move the mouse to look around";
+                gameManager.objectiveText.text = "Hold Right Mouse Button and move the mouse";
                 break;
 
             case 2:
