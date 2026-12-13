@@ -7,11 +7,18 @@ public class PlayerInteraction : MonoBehaviour
 {
     //Distancia de interaccion y texto de la interfaz
     public float interactionDistance = 1.5f;
+
     //Permite o bloquea las interacciones con E
     public bool canInteract = true;
     public TextMeshProUGUI interactionText;
+
     //Efecto visual de transferencia de energia
     public EnergyTransferVFX energyTransferVFX;
+
+    //Sonidos de transferencia de energia
+    public AudioSource energyAudioSource;
+    public AudioClip absorbEnergyClip;
+    public AudioClip giveEnergyClip;
 
     private PlayerBattery battery;
 
@@ -20,7 +27,7 @@ public class PlayerInteraction : MonoBehaviour
     private string feedbackMessage;
     private GameObject feedbackTarget;
 
-    //Evitar otras interacciones durante la absorcion
+    //Evitar otras interacciones durante la transferencia
     private bool isAbsorbing = false;
 
     void Start()
@@ -82,7 +89,7 @@ public class PlayerInteraction : MonoBehaviour
             }
         }
 
-        //Interactuar si pulsamos E y no estamos absorbiendo energia
+        //Interactuar si pulsamos E y no estamos transfiriendo energia
         if (Keyboard.current != null &&
             Keyboard.current.eKey.wasPressedThisFrame &&
             closestObject != null &&
@@ -114,30 +121,36 @@ public class PlayerInteraction : MonoBehaviour
                 LaserEmitter emitter = closestObject.GetComponentInParent<LaserEmitter>();
 
                 //Ejecutar la interaccion correspondiente
+                //Las maquinas utilizan la animacion y los efectos de energia
                 if (generator != null)
                 {
-                    StartCoroutine(AbsorbEnergy(generator));
+                    StartCoroutine(TransferEnergy(closestObject,
+                        () => generator.Interact(battery)));
                 }
                 else if (machine != null)
                 {
-                    machine.Interact(battery);
+                    StartCoroutine(TransferEnergy(closestObject,
+                        () => machine.Interact(battery)));
                 }
                 else if (door != null)
                 {
-                    door.Interact(battery);
+                    StartCoroutine(TransferEnergy(closestObject,
+                        () => door.Interact(battery)));
                 }
                 else if (platform != null)
                 {
-                    platform.Interact(battery);
+                    StartCoroutine(TransferEnergy(closestObject,
+                        () => platform.Interact(battery)));
                 }
-                //Girar el cristal reflectante
+                //Girar el cristal reflectante sin transferir energia
                 else if (mirror != null)
                 {
                     mirror.Interact();
                 }
                 else if (emitter != null)
                 {
-                    emitter.Interact(battery);
+                    StartCoroutine(TransferEnergy(closestObject,
+                        () => emitter.Interact(battery)));
                 }
             }
         }
@@ -329,11 +342,14 @@ public class PlayerInteraction : MonoBehaviour
         return null;
     }
 
-    //Absorber energia durante la animacion
-    IEnumerator AbsorbEnergy(EnergyGenerator generator)
+    //Transferir energia durante la animacion
+    IEnumerator TransferEnergy(GameObject target, System.Action interaction)
     {
         //Bloquear otras interacciones
         isAbsorbing = true;
+
+        //Comprobar si entregamos o recuperamos energia
+        bool isGivingEnergy = battery.HasEnergy();
 
         PlayerAnimation playerAnimation =
             GetComponent<PlayerAnimation>();
@@ -347,37 +363,66 @@ public class PlayerInteraction : MonoBehaviour
         //Esperar antes de iniciar las particulas
         yield return new WaitForSeconds(0.15f);
 
-        //Enviar las particulas desde el generador al robot
-        if (energyTransferVFX != null && generator != null)
+        if (target != null)
         {
-            Vector3 destination =
+            //Obtener las posiciones del robot y de la maquina
+            Vector3 playerPosition =
                 transform.position + Vector3.up * 0.2f;
 
-            Vector3 origin = generator.transform.position;
+            Vector3 targetPosition = target.transform.position;
 
-            Collider generatorCollider =
-                generator.GetComponent<Collider>();
+            //Obtener el punto de la maquina mas cercano al robot
+            Collider targetCollider = target.GetComponent<Collider>();
 
-            if (generatorCollider != null)
+            if (targetCollider != null)
             {
-                origin = generatorCollider.ClosestPoint(destination);
+                targetPosition =
+                    targetCollider.ClosestPoint(playerPosition);
             }
 
-            energyTransferVFX.PlayTransfer(origin, destination);
+            //Cambiar la direccion de las particulas segun la interaccion
+            if (energyTransferVFX != null)
+            {
+                if (isGivingEnergy)
+                {
+                    //Enviar energia desde el robot hacia la maquina
+                    energyTransferVFX.PlayTransfer(
+                        playerPosition, targetPosition);
+                }
+                else
+                {
+                    //Absorber energia desde la maquina hacia el robot
+                    energyTransferVFX.PlayTransfer(
+                        targetPosition, playerPosition);
+                }
+            }
+
+            //Reproducir el sonido correspondiente a la transferencia
+            if (energyAudioSource != null)
+            {
+                AudioClip clip = isGivingEnergy
+                    ? giveEnergyClip : absorbEnergyClip;
+
+                if (clip != null)
+                {
+                    energyAudioSource.PlayOneShot(clip);
+                }
+            }
         }
 
         //Esperar a que termine el flujo de energia
         yield return new WaitForSeconds(0.6f);
 
-        //Transferir la energia a la bateria
-        if (generator != null)
+        //Ejecutar la interaccion cuando termina la transferencia
+        if (target != null)
         {
-            generator.Interact(battery);
+            interaction.Invoke();
         }
 
         //Esperar a que termine la animacion
         yield return new WaitForSeconds(0.45f);
 
+        //Volver a permitir las interacciones
         isAbsorbing = false;
     }
 }

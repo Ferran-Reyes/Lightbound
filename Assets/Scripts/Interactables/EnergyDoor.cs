@@ -2,23 +2,21 @@ using UnityEngine;
 
 public class EnergyDoor : MonoBehaviour
 {
-    //Puerta que controla este panel
+    //Configuracion del movimiento de la puerta
     public Transform door;
-
-    //Distancia que se abre la puerta
     public float openHeight = 2.5f;
-
-    //Si esta activado, la puerta se abre hacia la derecha
     public bool openSideways = false;
-
-    //Velocidad de movimiento
     public float moveSpeed = 2f;
 
-    //Indica si la puerta tiene energia
+    //Estado de energia de la puerta
     public bool isPowered = false;
+
+    //Animacion opcional del nuevo modelo
+    public DoorAnimation doorAnimation;
 
     private Vector3 closedPosition;
     private Vector3 openPosition;
+
     private Renderer panelRenderer;
 
     void Start()
@@ -31,29 +29,40 @@ public class EnergyDoor : MonoBehaviour
         //Guardar la posicion inicial de la puerta
         closedPosition = door.position;
 
-        //Calcular la posicion abierta segun el tipo de puerta
+        //Calcular la posicion abierta
         if (openSideways)
         {
-            openPosition = closedPosition + Vector3.right * openHeight;
+            openPosition =
+                closedPosition + Vector3.right * openHeight;
         }
         else
         {
-            openPosition = closedPosition + Vector3.up * openHeight;
+            openPosition =
+                closedPosition + Vector3.up * openHeight;
         }
 
         panelRenderer = GetComponent<Renderer>();
+
         UpdateColor();
     }
 
     void Update()
     {
+        //Utilizar la animacion si la puerta tiene un modelo animado
+        if (doorAnimation != null)
+        {
+            doorAnimation.SetOpen(isPowered);
+            return;
+        }
+
+        //Mantener el movimiento original para las otras puertas
         if (door == null)
         {
             return;
         }
 
-        //Mover la puerta segun su estado
-        Vector3 targetPosition = isPowered ? openPosition : closedPosition;
+        Vector3 targetPosition =
+            isPowered ? openPosition : closedPosition;
 
         door.position = Vector3.MoveTowards(
             door.position,
@@ -62,7 +71,7 @@ public class EnergyDoor : MonoBehaviour
         );
     }
 
-    //Transferir o recuperar energia de la puerta
+    //Transferir o recuperar la energia de la puerta
     public void Interact(PlayerBattery battery)
     {
         if (battery == null || door == null)
@@ -72,7 +81,6 @@ public class EnergyDoor : MonoBehaviour
 
         if (!isPowered)
         {
-            //Dar energia para abrir la puerta
             if (battery.UseEnergy())
             {
                 isPowered = true;
@@ -80,7 +88,6 @@ public class EnergyDoor : MonoBehaviour
         }
         else
         {
-            //Recuperar energia y cerrar la puerta
             if (battery.StoreEnergy())
             {
                 isPowered = false;
@@ -90,23 +97,17 @@ public class EnergyDoor : MonoBehaviour
         UpdateColor();
     }
 
-    //Cambiar el color del panel segun su estado
+    //Actualizar el color del panel de control
     void UpdateColor()
     {
         if (panelRenderer != null)
         {
-            if (isPowered)
-            {
-                panelRenderer.material.color = Color.green;
-            }
-            else
-            {
-                panelRenderer.material.color = Color.red;
-            }
+            panelRenderer.material.color =
+                isPowered ? Color.green : Color.red;
         }
     }
 
-    //Consultar si la puerta tiene energia
+    //Devolver el estado de energia de la puerta
     public bool IsPowered()
     {
         return isPowered;

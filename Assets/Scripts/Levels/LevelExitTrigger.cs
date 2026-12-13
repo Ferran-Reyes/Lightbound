@@ -4,77 +4,140 @@ using System.Collections;
 
 public class LevelExitTrigger : MonoBehaviour
 {
-    //Duracion del fundido a negro
+    //Configuracion de la siguiente escena y la transicion
+    public string nextScene;
     public float fadeDuration = 1f;
 
-    //Nombre de la siguiente escena
-    public string nextScene = "Level_02";
-
-    //Indica si debemos mostrar el mensaje de nivel completado
+    //Configuracion del mensaje de nivel completado
     public bool showCompletionMessage = false;
-
-    //Texto del mensaje
     public string completionMessage = "LEVEL COMPLETED!";
+    public float messageDelay = 1.2f;
 
-    //Tiempo para dejar ver el mensaje antes del fundido
-    public float messageDelay = 0.8f;
+    //Configuracion del final del juego
+    public bool isFinalLevel = false;
+    public string finalMessage = "GAME COMPLETED!";
+    public float finalMessageDelay = 2f;
 
-    private bool isTriggered = false;
-    private CanvasGroup fadePanel;
+    //Evitar activar varias veces la transicion
+    private bool isLoading = false;
 
     void OnTriggerEnter(Collider other)
     {
-        //Activar la transicion solo cuando entra el jugador
-        if (other.CompareTag("Player") && !isTriggered)
+        //Comprobar que el jugador ha llegado a la salida
+        if (other.CompareTag("Player") && !isLoading)
         {
-            isTriggered = true;
-            StartCoroutine(LoadNextLevel());
+            isLoading = true;
+
+            //Bloquear al jugador al finalizar el juego
+            if (isFinalLevel)
+            {
+                PlayerMovement movement =
+                    other.GetComponent<PlayerMovement>();
+
+                PlayerInteraction interaction =
+                    other.GetComponent<PlayerInteraction>();
+
+                if (movement != null)
+                {
+                    movement.canMove = false;
+                }
+
+                if (interaction != null)
+                {
+                    interaction.canInteract = false;
+                }
+            }
+
+            StartCoroutine(ChangeScene());
         }
     }
 
-    //Mostrar mensaje, hacer fundido y cargar el siguiente nivel
-    IEnumerator LoadNextLevel()
+    IEnumerator ChangeScene()
     {
-        GameManager gameManager = FindAnyObjectByType<GameManager>();
+        GameManager gameManager =
+            FindAnyObjectByType<GameManager>();
 
         if (gameManager != null)
         {
-            fadePanel = gameManager.fadePanel;
+            //Iniciar el fade inmediatamente en el ultimo nivel
+            if (isFinalLevel && gameManager.fadePanel != null)
+            {
+                StartCoroutine(FadeOut(gameManager.fadePanel));
+            }
 
-            //Mostrar el mensaje solo en las salidas indicadas
+            //Mostrar el mensaje de nivel completado
             if (showCompletionMessage)
             {
-                gameManager.ShowCompletionMessage(completionMessage);
+                gameManager.ShowCompletionMessage(
+                    completionMessage);
 
-                if (messageDelay > 0f)
+                yield return new WaitForSecondsRealtime(
+                    messageDelay);
+            }
+
+            //Mostrar un segundo mensaje si es el ultimo nivel
+            if (isFinalLevel)
+            {
+                gameManager.ShowCompletionMessage(
+                    finalMessage);
+
+                yield return new WaitForSecondsRealtime(
+                    finalMessageDelay);
+            }
+
+            //En los niveles normales, realizar el fade al final
+            if (!isFinalLevel && gameManager.fadePanel != null)
+            {
+                yield return StartCoroutine(
+                    FadeOut(gameManager.fadePanel));
+            }
+
+            //Comprobar que la transicion final ha terminado
+            if (isFinalLevel && gameManager.fadePanel != null)
+            {
+                while (gameManager.fadePanel.alpha < 1f)
                 {
-                    yield return new WaitForSecondsRealtime(messageDelay);
+                    yield return null;
+                }
+            }
+
+            //Evitar duplicar el EventSystem al volver al menu
+            if (nextScene == "MainMenu")
+            {
+                UnityEngine.EventSystems.EventSystem eventSystem =
+                    gameManager.GetComponentInChildren<
+                        UnityEngine.EventSystems.EventSystem>();
+
+                if (eventSystem != null)
+                {
+                    eventSystem.gameObject.SetActive(false);
                 }
             }
         }
 
+        //Cargar la siguiente escena
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(nextScene);
+    }
+
+    //Oscurecer progresivamente la pantalla
+    IEnumerator FadeOut(CanvasGroup fadePanel)
+    {
         float timer = 0f;
+        float startAlpha = fadePanel.alpha;
 
         while (timer < fadeDuration)
         {
             timer += Time.unscaledDeltaTime;
 
-            //Oscurecer progresivamente la pantalla
-            if (fadePanel != null)
-            {
-                fadePanel.alpha = Mathf.Clamp01(timer / fadeDuration);
-            }
+            fadePanel.alpha = Mathf.Lerp(
+                startAlpha,
+                1f,
+                Mathf.Clamp01(timer / fadeDuration));
 
             yield return null;
         }
 
-        //Asegurar que termina completamente negro
-        if (fadePanel != null)
-        {
-            fadePanel.alpha = 1f;
-        }
-
-        //Cargar el siguiente nivel
-        SceneManager.LoadScene(nextScene);
+        fadePanel.alpha = 1f;
     }
 }

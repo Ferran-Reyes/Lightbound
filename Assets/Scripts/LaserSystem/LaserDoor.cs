@@ -2,12 +2,16 @@ using UnityEngine;
 
 public class LaserDoor : MonoBehaviour
 {
-    //Receptor que controla la puerta
+    //Receptores que controlan la puerta
     public LaserReceiver receiver;
+    public LaserReceiver secondReceiver;
 
-    //Configuracion del movimiento de la puerta
+    //Configuracion del movimiento original
     public float openHeight = 3f;
     public float moveSpeed = 2f;
+
+    //Animacion opcional del nuevo modelo
+    public DoorAnimation doorAnimation;
 
     private Vector3 closedPosition;
     private Vector3 openPosition;
@@ -21,28 +25,25 @@ public class LaserDoor : MonoBehaviour
 
     void Update()
     {
-        if (receiver == null)
+        //Comprobar que tenemos al menos un receptor asignado
+        if (receiver == null && secondReceiver == null)
         {
             return;
         }
 
-        //Comprobar si el receptor esta recibiendo el laser
-        Vector3 targetPosition;
+        //Abrir la puerta si cualquiera de los receptores recibe el laser
+        bool isOpen = (receiver != null && receiver.IsActive()) || (secondReceiver != null && secondReceiver.IsActive());
 
-        if (receiver.IsActive())
+        //Utilizar la animacion del nuevo modelo
+        if (doorAnimation != null)
         {
-            targetPosition = openPosition;
-        }
-        else
-        {
-            targetPosition = closedPosition;
+            doorAnimation.SetOpen(isOpen);
+            return;
         }
 
-        //Mover suavemente la puerta hacia su posicion objetivo
-        transform.position = Vector3.MoveTowards(
-            transform.position,
-            targetPosition,
-            moveSpeed * Time.deltaTime
-        );
+        //Mantener el movimiento original para las otras puertas
+        Vector3 targetPosition = isOpen ? openPosition : closedPosition;
+
+        transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
     }
 }

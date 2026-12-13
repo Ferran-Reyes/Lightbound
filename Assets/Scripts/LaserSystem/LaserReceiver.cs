@@ -3,23 +3,31 @@ using UnityEngine;
 
 public class LaserReceiver : MonoBehaviour
 {
-    //Colores segun el estado del receptor
+    //Colores del receptor segun su estado
     public Color inactiveColor = Color.red;
     public Color activeColor = Color.green;
 
-    private Renderer receiverRenderer;
+    //Referencias al modelo y sus materiales
+    public Renderer receiverRenderer;
+    public Material inactiveMaterial;
+    public Material activeMaterial;
 
-    //Emisores que estan alcanzando el receptor
-    //HashSet para permitir que un mismo receptor pueda recibir láseres de varios emisores sin que se registren duplicados
-    private HashSet<LaserEmitter> activeEmitters = new HashSet<LaserEmitter>();
+    //Emisores que estan enviando energia al receptor
+    private HashSet<LaserEmitter> activeEmitters =
+        new HashSet<LaserEmitter>();
 
     void Awake()
     {
-        receiverRenderer = GetComponent<Renderer>();
+        //Obtener el Renderer si no esta asignado
+        if (receiverRenderer == null)
+        {
+            receiverRenderer = GetComponent<Renderer>();
+        }
+
         UpdateColor();
     }
 
-    //Registrar o eliminar un laser del receptor
+    //Detectar cuando un laser llega o deja de llegar
     public void SetLaserActive(LaserEmitter emitter, bool active)
     {
         if (active)
@@ -40,11 +48,25 @@ public class LaserReceiver : MonoBehaviour
         return activeEmitters.Count > 0;
     }
 
+    //Actualizar el aspecto del receptor
     void UpdateColor()
     {
-        if (receiverRenderer != null)
+        if (receiverRenderer == null)
         {
-            receiverRenderer.material.color = IsActive() ? activeColor : inactiveColor;
+            return;
+        }
+
+        //Cambiar el material segun el estado del receptor
+        if (inactiveMaterial != null && activeMaterial != null)
+        {
+            receiverRenderer.sharedMaterial =
+                IsActive() ? activeMaterial : inactiveMaterial;
+        }
+        else
+        {
+            //Mantener el sistema anterior para los receptores antiguos
+            receiverRenderer.material.color =
+                IsActive() ? activeColor : inactiveColor;
         }
     }
 }

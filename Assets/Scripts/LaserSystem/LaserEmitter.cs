@@ -8,6 +8,8 @@ public class LaserEmitter : MonoBehaviour
     public float maxDistance = 50f;
     public int maxReflections = 10;
     public bool isPowered = false;
+    //Luz indicadora del estado del emisor
+    public Light emitterLight;
 
     private LineRenderer lineRenderer;
 
@@ -26,6 +28,12 @@ public class LaserEmitter : MonoBehaviour
     {
         //Actualizar el laser solo si tiene energia
         lineRenderer.enabled = isPowered;
+
+        //Encender o apagar la luz segun la energia del emisor
+        if (emitterLight != null)
+        {
+            emitterLight.enabled = isPowered;
+        }
 
         if (!isPowered)
         {
