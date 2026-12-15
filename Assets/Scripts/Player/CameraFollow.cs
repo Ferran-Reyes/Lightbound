@@ -21,6 +21,9 @@ public class CameraFollow : MonoBehaviour
 
     void Start()
     {
+        //Para que cargue la sensibilidad inicial
+        rotationSpeed = PlayerPrefs.GetFloat("MouseSensitivity", 0.2f);
+
         //Calcular el angulo vertical inicial
         rotationX = Mathf.Atan2(offset.y, -offset.z) * Mathf.Rad2Deg;
 
