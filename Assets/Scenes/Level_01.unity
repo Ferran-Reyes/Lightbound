@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.0014705883, g: 0.0024509805, b: 0.004901961, a: 1}
+  m_AmbientSkyColor: {r: 0.2509804, g: 0.2901961, b: 0.3529412, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -4571,7 +4571,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18ce3369409194c40b44866819ac0cf0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelExitTrigger
-  nextScene: Level_02
+  nextScene: TutorialLaser
   fadeDuration: 1.5
   showCompletionMessage: 1
   completionMessage: LEVEL COMPLETED!

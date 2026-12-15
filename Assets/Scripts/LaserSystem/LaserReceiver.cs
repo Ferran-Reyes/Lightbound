@@ -48,6 +48,11 @@ public class LaserReceiver : MonoBehaviour
         return activeEmitters.Count > 0;
     }
 
+    public bool HasEmitter(LaserEmitter emitter)
+    {
+        return activeEmitters.Contains(emitter);
+    }
+
     //Actualizar el aspecto del receptor
     void UpdateColor()
     {
