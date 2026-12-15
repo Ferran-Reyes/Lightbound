@@ -10,40 +10,50 @@ public class LaserDoor : MonoBehaviour
     public float openHeight = 3f;
     public float moveSpeed = 2f;
 
-    //Animacion opcional del nuevo modelo
+    //Animacion y cinematica opcional
     public DoorAnimation doorAnimation;
+    public CameraSequence cameraSequence;
 
     private Vector3 closedPosition;
     private Vector3 openPosition;
 
     void Start()
     {
-        //Guardar las posiciones de apertura y cierre
         closedPosition = transform.position;
         openPosition = closedPosition + Vector3.up * openHeight;
     }
 
     void Update()
     {
-        //Comprobar que tenemos al menos un receptor asignado
         if (receiver == null && secondReceiver == null)
         {
             return;
         }
 
-        //Abrir la puerta si cualquiera de los receptores recibe el laser
-        bool isOpen = (receiver != null && receiver.IsActive()) || (secondReceiver != null && secondReceiver.IsActive());
+        //Abrir si cualquiera de los receptores esta activo
+        bool isOpen = (receiver != null && receiver.IsActive()) ||
+                      (secondReceiver != null && secondReceiver.IsActive());
 
-        //Utilizar la animacion del nuevo modelo
+        //Esperar a que la camara este colocada
+        if (cameraSequence != null)
+        {
+            isOpen = cameraSequence.CanOpen(isOpen);
+        }
+
+        //Reproducir la animacion de la puerta
         if (doorAnimation != null)
         {
             doorAnimation.SetOpen(isOpen);
             return;
         }
 
-        //Mantener el movimiento original para las otras puertas
-        Vector3 targetPosition = isOpen ? openPosition : closedPosition;
+        Vector3 targetPosition =
+            isOpen ? openPosition : closedPosition;
 
-        transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            targetPosition,
+            moveSpeed * Time.deltaTime
+        );
     }
 }

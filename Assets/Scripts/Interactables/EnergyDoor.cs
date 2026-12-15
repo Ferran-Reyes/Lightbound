@@ -13,6 +13,7 @@ public class EnergyDoor : MonoBehaviour
 
     //Animacion opcional del nuevo modelo
     public DoorAnimation doorAnimation;
+    public CameraSequence cameraSequence;
 
     private Vector3 closedPosition;
     private Vector3 openPosition;
@@ -48,21 +49,28 @@ public class EnergyDoor : MonoBehaviour
 
     void Update()
     {
-        //Utilizar la animacion si la puerta tiene un modelo animado
+        bool isOpen = isPowered;
+
+        //Esperar a que la camara este colocada
+        if (cameraSequence != null)
+        {
+            isOpen = cameraSequence.CanOpen(isPowered);
+        }
+
+        //Utilizar la animacion si la puerta dispone de ella
         if (doorAnimation != null)
         {
-            doorAnimation.SetOpen(isPowered);
+            doorAnimation.SetOpen(isOpen);
             return;
         }
 
-        //Mantener el movimiento original para las otras puertas
         if (door == null)
         {
             return;
         }
 
-        Vector3 targetPosition =
-            isPowered ? openPosition : closedPosition;
+        //Mover la puerta hacia la posicion correspondiente
+        Vector3 targetPosition = isOpen ? openPosition : closedPosition;
 
         door.position = Vector3.MoveTowards(
             door.position,

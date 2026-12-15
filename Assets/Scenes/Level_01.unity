@@ -1862,6 +1862,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 567412538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &663968023
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 663968024}
+  m_Layer: 0
+  m_Name: CameraPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 1206586993520771344, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &663968024
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 663968023}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.19381434, y: -0.120117635, z: 0.008648629, w: 0.9736185}
+  m_LocalPosition: {x: 4.56584, y: 4.656, z: -10.163041}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2049052462}
+  m_LocalEulerAnglesHint: {x: 22.301, y: -14.429, z: -1.841}
 --- !u!4 &680034422 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 920429235197399687, guid: dd086ef35d5464943abea549795b95b5, type: 3}
@@ -6194,6 +6225,7 @@ GameObject:
   - component: {fileID: 2049052460}
   - component: {fileID: 2049052459}
   - component: {fileID: 2049052458}
+  - component: {fileID: 2049052463}
   m_Layer: 0
   m_Name: ExitShaftControl
   m_TagString: Interactable
@@ -6219,6 +6251,7 @@ MonoBehaviour:
   moveSpeed: 2
   isPowered: 0
   doorAnimation: {fileID: 0}
+  cameraSequence: {fileID: 2049052463}
 --- !u!65 &2049052459
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6311,8 +6344,24 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2104357866}
+  - {fileID: 663968024}
   m_Father: {fileID: 567412538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2049052463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2049052457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e8745003d65f44b941cae3097a12b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraSequence
+  cameraPoint: {fileID: 663968024}
+  transitionDuration: 0.7
+  focusDuration: 2.2
 --- !u!1 &2064711230
 GameObject:
   m_ObjectHideFlags: 0
@@ -6557,6 +6606,7 @@ MonoBehaviour:
   moveSpeed: 2
   isPowered: 0
   doorAnimation: {fileID: 319746297}
+  cameraSequence: {fileID: 0}
 --- !u!1 &2096777968
 GameObject:
   m_ObjectHideFlags: 0

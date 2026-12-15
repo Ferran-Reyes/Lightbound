@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2248808982076018513
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9195418069487754413}
+  m_Layer: 0
+  m_Name: CameraPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 1206586993520771344, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9195418069487754413
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2248808982076018513}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.032081634, y: 0.04359691, z: -0.0014007153, w: 0.99853295}
+  m_LocalPosition: {x: -2.106, y: 4.267, z: -7.985}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7578937337400649311}
+  m_LocalEulerAnglesHint: {x: 3.68, y: 5, z: 0}
 --- !u!1001 &9143307396303825764
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14,15 +45,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1715386540354555195, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 4.27
       objectReference: {fileID: 0}
     - target: {fileID: 1715386540354555195, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -1.23
       objectReference: {fileID: 0}
     - target: {fileID: 1715386540354555195, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -28.128
       objectReference: {fileID: 0}
     - target: {fileID: 1715386540354555195, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -54,12 +85,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1715386540354555195, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9195418069487754413}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1300359548966968831, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6043040944559796143}
+    - targetCorrespondingSourceObject: {fileID: 1300359548966968831, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4472141794977681346}
   m_SourcePrefab: {fileID: 100100000, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
+--- !u!4 &7578937337400649311 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1715386540354555195, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
+  m_PrefabInstance: {fileID: 9143307396303825764}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &7847596829462148763 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1300359548966968831, guid: af260ea2f5eb653479024ce184737fe2, type: 3}
@@ -78,9 +120,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LaserDoor
   receiver: {fileID: 0}
+  secondReceiver: {fileID: 0}
   openHeight: 3
   moveSpeed: 2
   doorAnimation: {fileID: 8936562726984697459}
+  cameraSequence: {fileID: 4472141794977681346}
+--- !u!114 &4472141794977681346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7847596829462148763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3e8745003d65f44b941cae3097a12b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraSequence
+  cameraPoint: {fileID: 9195418069487754413}
+  transitionDuration: 0.7
+  focusDuration: 2.2
 --- !u!114 &8936562726984697459 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 208997171428551959, guid: af260ea2f5eb653479024ce184737fe2, type: 3}

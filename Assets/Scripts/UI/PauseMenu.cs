@@ -27,6 +27,10 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (CameraSequence.IsPlaying)
+        {
+            return;
+        }
         //Abrir o cerrar el menu con ESC
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
