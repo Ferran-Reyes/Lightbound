@@ -3,39 +3,32 @@ using UnityEngine;
 
 public class LaserTutorialObjectives : MonoBehaviour
 {
-    // Referencias del tutorial
+    //Referencias del tutorial
     public EnergyGenerator generator;
     public LaserEmitter firstEmitter;
     public LaserEmitter secondEmitter;
+    public LaserMirror mirror;
     public LaserDoor laserDoor;
     public EnergyDoor exitDoor;
 
-    // Nombre del texto de objetivos en la UI
     public string objectiveTextName = "ObjectiveText";
 
     private TextMeshProUGUI objectiveText;
+    private Quaternion initialMirrorRotation;
+    private bool mirrorRotated = false;
+    private float laserTimer = 0f;
 
-    // Pasos del tutorial en orden fijo
-    private enum TutorialStep
-    {
-        AbsorbGeneratorEnergy,
-        PowerFirstEmitter,
-        RotateMirror,
-        RecoverPreviousEmitterEnergy,
-        OpenExitDoor,
-        ReachExit
-    }
-
-    private TutorialStep currentStep = TutorialStep.AbsorbGeneratorEnergy;
+    //Paso actual del tutorial
+    private int currentStep = 0;
 
     void Start()
     {
-        // Buscar el texto de objetivos dentro del GameManager
         GameManager gameManager = FindAnyObjectByType<GameManager>();
 
         if (gameManager != null)
         {
-            TextMeshProUGUI[] texts = gameManager.GetComponentsInChildren<TextMeshProUGUI>(true);
+            TextMeshProUGUI[] texts =
+                gameManager.GetComponentsInChildren<TextMeshProUGUI>(true);
 
             foreach (TextMeshProUGUI text in texts)
             {
@@ -46,8 +39,6 @@ public class LaserTutorialObjectives : MonoBehaviour
                 }
             }
         }
-
-        UpdateObjectiveText();
     }
 
     void Update()
@@ -59,75 +50,95 @@ public class LaserTutorialObjectives : MonoBehaviour
 
         switch (currentStep)
         {
-            case TutorialStep.AbsorbGeneratorEnergy:
+            case 0:
+
+                objectiveText.text =
+                    "Absorb energy from the generator";
+
+                if (!generator.hasEnergy)
                 {
-                    // Cuando el generador ya no tiene energía, significa que el jugador la absorbió
-                    if (generator != null && !generator.hasEnergy)
-                    {
-                        currentStep = TutorialStep.PowerFirstEmitter;
-                    }
-                    break;
+                    currentStep = 1;
                 }
 
-            case TutorialStep.PowerFirstEmitter:
+                break;
+
+            case 1:
+
+                objectiveText.text =
+                    "Use the energy to power the laser emitter";
+
+                if (firstEmitter.isPowered)
                 {
-                    // Cuando el primer emisor ya está alimentado, pasamos al espejo
-                    if (firstEmitter != null && firstEmitter.isPowered)
-                    {
-                        currentStep = TutorialStep.RotateMirror;
-                    }
-                    break;
+                    initialMirrorRotation = mirror.transform.localRotation;
+                    currentStep = 2;
                 }
 
-            case TutorialStep.RotateMirror:
+                break;
+
+            case 2:
+
+                objectiveText.text =
+                    "Rotate the mirror to redirect the laser";
+
+                //Comprobar que el jugador ha girado el espejo
+                if (Quaternion.Angle(initialMirrorRotation,
+                    mirror.transform.localRotation) > 1f)
                 {
-                    // Cuando el segundo láser llega a la puerta, ya se ha resuelto lo del espejo
-                    if (IsSecondLaserConnected())
-                    {
-                        currentStep = TutorialStep.RecoverPreviousEmitterEnergy;
-                    }
-                    break;
+                    mirrorRotated = true;
                 }
 
-            case TutorialStep.RecoverPreviousEmitterEnergy:
+                //Comprobar que el segundo laser llega al receptor
+                if (mirrorRotated && IsSecondLaserConnected())
                 {
-                    // Cuando el primer emisor deja de estar alimentado,
-                    // significa que el jugador recuperó esa energía
-                    if (firstEmitter != null && !firstEmitter.isPowered)
+                    laserTimer += Time.deltaTime;
+
+                    if (laserTimer >= 0.3f)
                     {
-                        currentStep = TutorialStep.OpenExitDoor;
+                        currentStep = 3;
                     }
-                    break;
+                }
+                else
+                {
+                    laserTimer = 0f;
                 }
 
-            case TutorialStep.OpenExitDoor:
+                break;
+
+            case 3:
+
+                objectiveText.text =
+                    "Recover energy from the emitter in the previous room";
+
+                if (!firstEmitter.isPowered)
                 {
-                    // Cuando la puerta final recibe energía, ya toca salir
-                    if (exitDoor != null && exitDoor.IsPowered())
-                    {
-                        currentStep = TutorialStep.ReachExit;
-                    }
-                    break;
+                    currentStep = 4;
                 }
 
-            case TutorialStep.ReachExit:
+                break;
+
+            case 4:
+
+                objectiveText.text =
+                    "Use the recovered energy to open the exit door";
+
+                if (exitDoor.IsPowered())
                 {
-                    // Último mensaje, ya no cambia
-                    break;
+                    currentStep = 5;
                 }
+
+                break;
+
+            case 5:
+
+                objectiveText.text = "Reach the exit";
+
+                break;
         }
-
-        UpdateObjectiveText();
     }
 
     bool IsSecondLaserConnected()
     {
-        if (laserDoor == null || secondEmitter == null)
-        {
-            return false;
-        }
-
-        // Primer receptor
+        //Comprobar los dos receptores de la puerta
         if (laserDoor.receiver != null)
         {
             if (laserDoor.receiver.HasEmitter(secondEmitter))
@@ -136,7 +147,6 @@ public class LaserTutorialObjectives : MonoBehaviour
             }
         }
 
-        // Segundo receptor
         if (laserDoor.secondReceiver != null)
         {
             if (laserDoor.secondReceiver.HasEmitter(secondEmitter))
@@ -146,53 +156,6 @@ public class LaserTutorialObjectives : MonoBehaviour
         }
 
         return false;
-    }
-
-    void UpdateObjectiveText()
-    {
-        if (objectiveText == null)
-        {
-            return;
-        }
-
-        switch (currentStep)
-        {
-            case TutorialStep.AbsorbGeneratorEnergy:
-                {
-                    objectiveText.text = "Absorb energy from the generator";
-                    break;
-                }
-
-            case TutorialStep.PowerFirstEmitter:
-                {
-                    objectiveText.text = "Use the energy to power the laser emitter";
-                    break;
-                }
-
-            case TutorialStep.RotateMirror:
-                {
-                    objectiveText.text = "Rotate the mirror to redirect the laser";
-                    break;
-                }
-
-            case TutorialStep.RecoverPreviousEmitterEnergy:
-                {
-                    objectiveText.text = "Recover the energy from the previous emitter";
-                    break;
-                }
-
-            case TutorialStep.OpenExitDoor:
-                {
-                    objectiveText.text = "Use the recovered energy to open the exit door";
-                    break;
-                }
-
-            case TutorialStep.ReachExit:
-                {
-                    objectiveText.text = "Reach the exit";
-                    break;
-                }
-        }
     }
 
     void OnDestroy()

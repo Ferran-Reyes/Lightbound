@@ -157,6 +157,7 @@ MonoBehaviour:
   moveSpeed: 2
   isPowered: 0
   doorAnimation: {fileID: 1864556724}
+  cameraSequence: {fileID: 0}
 --- !u!65 &41487207
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -358,6 +359,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1356986617840952586, guid: 780814f945a1bcd40a705b0469ddd966, type: 3}
   m_PrefabInstance: {fileID: 329942739}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &329942741 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8233222490508248706, guid: 780814f945a1bcd40a705b0469ddd966, type: 3}
+  m_PrefabInstance: {fileID: 329942739}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6aba3a65b654a6478884f549e3b2ca7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnergyGenerator
 --- !u!1 &360925882
 GameObject:
   m_ObjectHideFlags: 0
@@ -795,7 +807,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f494d1287b4bc1947829c5d036d24bc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialObjectives
-  generator: {fileID: 0}
+  generator: {fileID: 329942741}
   doorControl: {fileID: 41487206}
   requiredMovement: 1.5
   requiredMouseMovement: 75

@@ -1,147 +1,65 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class TutorialObjectives : MonoBehaviour
 {
-    //Objetos necesarios para completar el tutorial
+    //Referencias del tutorial
     public EnergyGenerator generator;
     public EnergyDoor doorControl;
 
-    //Movimiento necesario para completar cada control
-    public float requiredMovement = 1.5f;
-    public float requiredMouseMovement = 75f;
+    //Movimiento necesario para completar cada paso
+    public float requiredMovement = 1f;
+    public float requiredMouseMovement = 30f;
 
-    private GameManager gameManager;
+    public string objectiveTextName = "ObjectiveText";
+
+    private TextMeshProUGUI objectiveText;
     private Transform player;
-
-    //Scripts que vamos a activar o bloquear durante el tutorial
-    private PlayerMovement playerMovement;
     private PlayerInteraction playerInteraction;
-    private CameraFollow cameraFollow;
 
-    //Datos para comprobar el movimiento y la camara
     private Vector3 startPosition;
     private float mouseMovement = 0f;
-
-    //Paso actual del tutorial
     private int tutorialStep = 0;
 
     void Start()
     {
-        //Obtener el jugador y sus scripts desde GameManager
-        gameManager = FindAnyObjectByType<GameManager>();
+        //Buscar las referencias del jugador
+        PlayerMovement playerMovement =
+            FindAnyObjectByType<PlayerMovement>();
 
-        if (gameManager == null || gameManager.playerController == null)
+        if (playerMovement != null)
         {
-            return;
+            player = playerMovement.transform;
+            playerInteraction = player.GetComponent<PlayerInteraction>();
+            startPosition = player.position;
         }
 
-        player = gameManager.playerController.transform;
+        //Buscar el texto de objetivos
+        GameManager gameManager = FindAnyObjectByType<GameManager>();
 
-        playerMovement = player.GetComponent<PlayerMovement>();
-        playerInteraction = player.GetComponent<PlayerInteraction>();
-        cameraFollow = gameManager.GetComponentInChildren<CameraFollow>();
+        if (gameManager != null)
+        {
+            TextMeshProUGUI[] texts =
+                gameManager.GetComponentsInChildren<TextMeshProUGUI>(true);
 
-        startPosition = player.position;
+            foreach (TextMeshProUGUI text in texts)
+            {
+                if (text.gameObject.name == objectiveTextName)
+                {
+                    objectiveText = text;
+                    break;
+                }
+            }
+        }
 
-        //Configurar los controles y mostrar la primera instruccion
         UpdateControls();
         UpdateObjective();
     }
 
     void Update()
     {
-        if (player == null || Time.timeScale == 0f)
-        {
-            return;
-        }
-
-        //PASO 0: Aprender a mover al personaje
-        if (tutorialStep == 0)
-        {
-            Vector3 movement = player.position - startPosition;
-
-            //Ignorar el movimiento vertical
-            movement.y = 0f;
-
-            if (movement.magnitude >= requiredMovement)
-            {
-                NextStep();
-            }
-        }
-
-        //PASO 1: Detectar que el jugador mueve la camara
-        else if (tutorialStep == 1)
-        {
-            if (Mouse.current != null &&
-                Mouse.current.rightButton.isPressed)
-            {
-                //Acumular el movimiento del raton
-                mouseMovement += Mouse.current.delta.ReadValue().magnitude;
-
-                //Avanzar cuando haya girado suficientemente la camara
-                if (mouseMovement >= requiredMouseMovement)
-                {
-                    NextStep();
-                }
-            }
-        }
-
-        //PASO 2: Absorber energia del generador
-        else if (tutorialStep == 2)
-        {
-            if (generator != null && !generator.hasEnergy)
-            {
-                NextStep();
-            }
-        }
-
-        //PASO 3: Transferir energia para abrir la puerta
-        else if (tutorialStep == 3)
-        {
-            if (doorControl != null && doorControl.IsPowered())
-            {
-                NextStep();
-            }
-        }
-    }
-
-    //Avanzar al siguiente paso del tutorial
-    void NextStep()
-    {
-        tutorialStep++;
-
-        //Actualizar los controles disponibles y el objetivo
-        UpdateControls();
-        UpdateObjective();
-    }
-
-    //Bloquear o desbloquear controles segun el paso actual
-    void UpdateControls()
-    {
-        if (playerMovement != null)
-        {
-            //Bloquear movimiento solo durante el paso de camara
-            playerMovement.canMove = tutorialStep != 1;
-        }
-
-        if (cameraFollow != null)
-        {
-            //Desbloquear la camara desde el segundo paso
-            cameraFollow.canRotate = tutorialStep >= 1;
-        }
-
-        if (playerInteraction != null)
-        {
-            //Permitir interacciones despues de aprender los controles
-            playerInteraction.canInteract = tutorialStep >= 2;
-        }
-    }
-
-    //Mostrar la instruccion correspondiente en pantalla
-    void UpdateObjective()
-    {
-        if (gameManager == null || gameManager.objectiveText == null)
+        if (player == null || objectiveText == null || Time.timeScale == 0f)
         {
             return;
         }
@@ -149,49 +67,140 @@ public class TutorialObjectives : MonoBehaviour
         switch (tutorialStep)
         {
             case 0:
-                gameManager.objectiveText.text = "Move with WASD";
-                break;
+                {
+                    //Comprobar el movimiento del jugador
+                    if (Vector3.Distance(startPosition, player.position)
+                        >= requiredMovement)
+                    {
+                        NextStep();
+                    }
+
+                    break;
+                }
 
             case 1:
-                gameManager.objectiveText.text = "Hold Right Mouse Button and move the mouse";
-                break;
+                {
+                    //Comprobar el movimiento de la camara
+                    if (Mouse.current != null)
+                    {
+                        bool requireRightMouseButton =
+                            CameraControlSettings.UseHoldRightMouseButton();
+
+                        if (!requireRightMouseButton ||
+                            Mouse.current.rightButton.isPressed)
+                        {
+                            mouseMovement +=
+                                Mouse.current.delta.ReadValue().magnitude;
+                        }
+
+                        if (mouseMovement >= requiredMouseMovement)
+                        {
+                            NextStep();
+                        }
+                    }
+
+                    break;
+                }
 
             case 2:
-                gameManager.objectiveText.text = "Find generator: press E";
-                break;
+                {
+                    //Comprobar si ha absorbido la energia
+                    if (!generator.hasEnergy)
+                    {
+                        NextStep();
+                    }
+
+                    break;
+                }
 
             case 3:
-                gameManager.objectiveText.text = "Power the door with E";
-                break;
+                {
+                    //Comprobar si ha activado la puerta
+                    if (doorControl.IsPowered())
+                    {
+                        NextStep();
+                    }
 
-            case 4:
-                gameManager.objectiveText.text = "Go through the exit";
-                break;
+                    break;
+                }
+        }
+
+        UpdateObjective();
+    }
+
+    void NextStep()
+    {
+        tutorialStep++;
+
+        UpdateControls();
+        UpdateObjective();
+    }
+
+    void UpdateControls()
+    {
+        //El movimiento y la camara siempre estan disponibles
+        //La interaccion se desbloquea en el tercer paso
+        if (playerInteraction != null)
+        {
+            playerInteraction.canInteract = tutorialStep >= 2;
         }
     }
 
-    //Restaurar todos los controles al abandonar el tutorial
+    void UpdateObjective()
+    {
+        if (objectiveText == null)
+        {
+            return;
+        }
+
+        switch (tutorialStep)
+        {
+            case 0:
+                {
+                    objectiveText.text = "Move with WASD";
+                    break;
+                }
+
+            case 1:
+                {
+                    //Mostrar el mensaje segun el modo de camara
+                    if (CameraControlSettings.UseHoldRightMouseButton())
+                    {
+                        objectiveText.text = "Hold RMB and move mouse";
+                    }
+                    else
+                    {
+                        objectiveText.text = "Move mouse to rotate camera";
+                    }
+
+                    break;
+                }
+
+            case 2:
+                {
+                    objectiveText.text = "Find generator: press E";
+                    break;
+                }
+
+            case 3:
+                {
+                    objectiveText.text = "Power the door with E";
+                    break;
+                }
+
+            case 4:
+                {
+                    objectiveText.text = "Go through the exit";
+                    break;
+                }
+        }
+    }
+
     void OnDestroy()
     {
-        if (playerMovement != null)
+        if (objectiveText != null)
         {
-            playerMovement.canMove = true;
-        }
-
-        if (cameraFollow != null)
-        {
-            cameraFollow.canRotate = true;
-        }
-
-        if (playerInteraction != null)
-        {
-            playerInteraction.canInteract = true;
-        }
-
-        //Limpiar el objetivo del tutorial
-        if (gameManager != null && gameManager.objectiveText != null)
-        {
-            gameManager.objectiveText.text = "";
+            objectiveText.text = "";
         }
     }
 }

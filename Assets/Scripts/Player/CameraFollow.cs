@@ -14,6 +14,7 @@ public class CameraFollow : MonoBehaviour
     public float rotationSpeed = 0.2f;
     //Permite o bloquea la rotacion manual de la camara
     public bool canRotate = true;
+    public bool requireRightMouseButton = false;
 
     //Angulos de rotacion de la camara
     private float rotationX = 0f;
@@ -23,6 +24,8 @@ public class CameraFollow : MonoBehaviour
     {
         //Para que cargue la sensibilidad inicial
         rotationSpeed = PlayerPrefs.GetFloat("MouseSensitivity", 0.2f);
+
+        requireRightMouseButton = PlayerPrefs.GetInt("RequireRightMouseButton", 0) == 1;
 
         //Calcular el angulo vertical inicial
         rotationX = Mathf.Atan2(offset.y, -offset.z) * Mathf.Rad2Deg;
@@ -40,8 +43,8 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        //Girar la camara mientras mantenemos el click derecho
-        if (Mouse.current.rightButton.isPressed)
+        //Girar la camara mientras mantenemos el click derecho o con el raton
+        if (!requireRightMouseButton || Mouse.current.rightButton.isPressed)
         {
             Vector2 mouse = Mouse.current.delta.ReadValue();
 
